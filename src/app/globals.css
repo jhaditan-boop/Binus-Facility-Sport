@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Aturan R-39: semua kontrol interaktif aktif menampilkan cursor pointer */
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Aturan R-32: fokus keyboard jelas dan berkontras tinggi */
+  :focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* R-10: backdrop-filter dibatasi maksimal 1 permukaan aktif per viewport (top header di lg+, bottom dock di < lg) */
+  .lg-header-surface {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  @media (min-width: 1024px) {
+    .lg-header-surface {
+      background-color: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      backdrop-filter: blur(20px) saturate(175%);
+    }
+  }
+
+  /* Track kapsul Liquid Glass untuk taskbar atas PC/Desktop */
+  .lg-taskbar-top {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 4px;
+    border-radius: 16px;
+    background: linear-gradient(
+      180deg,
+      rgba(241, 245, 249, 0.95) 0%,
+      rgba(248, 250, 252, 0.98) 100%
+    );
+    border: 1px solid #e2e8f0;
+    box-shadow:
+      inset 0 1px 1px rgba(15, 23, 42, 0.04),
+      0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Lensa Liquid Glass geser untuk menu aktif di Desktop */
+  .lg-pill-top {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    will-change: transform, width;
+    background: linear-gradient(
+      180deg,
+      #1d4ed8 0%,
+      #1d4ed8 55%,
+      #1e40af 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 4px 12px -2px rgba(29, 78, 216, 0.28);
+  }
+
+  .lg-pill-top::before {
+    content: "";
+    position: absolute;
+    inset: 1px 2px 62% 2px;
+    border-radius: 10px 10px 6px 6px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .lg-pill-top::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 20px;
+    height: 2.5px;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: #f59e0b;
+    pointer-events: none;
+  }
+
+  /* Dock mengambang Liquid Glass untuk taskbar bawah Android/iOS (< 1024px) */
+  .lg-taskbar-bottom {
+    padding: 5px;
+    border-radius: 20px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(248, 250, 252, 0.86) 100%
+    );
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+    border: 1px solid #e2e8f0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 12px 28px -6px rgba(15, 23, 42, 0.14),
+      0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Lensa Liquid Glass geser untuk menu aktif di Android/iOS */
+  .lg-pill-bottom {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    border-radius: 15px;
+    pointer-events: none;
+    will-change: transform, width;
+    background: linear-gradient(
+      180deg,
+      #1d4ed8 0%,
+      #1d4ed8 56%,
+      #1e40af 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 6px 16px -3px rgba(29, 78, 216, 0.32);
+  }
+
+  .lg-pill-bottom::before {
+    content: "";
+    position: absolute;
+    inset: 1px 2px 62% 2px;
+    border-radius: 13px 13px 6px 6px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .lg-pill-bottom::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3.5px;
+    width: 18px;
+    height: 2.5px;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: #f59e0b;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

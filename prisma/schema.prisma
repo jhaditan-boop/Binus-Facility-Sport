@@ -1,0 +1,282 @@
+// Prisma Schema - BINUS Sports Facility Booking System
+// 12 Domain Classes (Figure 8-1) + 5 Tabel Pendukung Teknis (Keputusan #5)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// =========================================================
+// 12 KELAS DOMAIN UTAMA (Figure 8-1)
+// =========================================================
+
+// 1. User (superkelas abstrak di UML -> tabel dasar autentikasi & profil)
+model User {
+  userId         String  @id
+  fullName       String
+  email          String  @unique
+  binusianCardId String  @unique
+  // Enum: Student | Lecturer | Staff | Admin
+  role           String
+  isActive       Boolean @default(true)
+
+  registeredUser       RegisteredUser?
+  administrator        Administrator?
+  damageReports        DamageReport[]         @relation("DamageReporter")
+  feedbacks            FacilityFeedback[]     @relation("FeedbackAuthor")
+  openMatchMemberships OpenMatchParticipant[]
+  auditLogs            AuditLog[]
+  notifications        Notification[]
+}
+
+// 2. RegisteredUser (Student, Lecturer, Staff)
+model RegisteredUser {
+  userId             String        @id
+  nimOrNik           String        @unique
+  facultyOrUnit      String
+  activeBookingCount Int           @default(0)
+  user               User          @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  reservations       Reservation[]
+}
+
+// 3. Administrator
+model Administrator {
+  userId          String              @id
+  adminLevel      String
+  assignedUnit    String
+  user            User                @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  reports         ReservationReport[]
+  reviewedDamages DamageReport[]      @relation("DamageReviewer")
+  reviewedFeeds   FacilityFeedback[]  @relation("FeedbackReviewer")
+  scheduleBlocks  ScheduleBlock[]
+}
+
+// 4. SportsFacility (4 lapangan BINUS @Malang)
+model SportsFacility {
+  facilityId     String              @id
+  facilityName   String
+  // Enum: Basketball | Futsal | Volleyball | Badminton
+  sportType      String
+  locationArea   String
+  // Enum: Active | Maintenance
+  status         String              @default("Active")
+  schedules      OperatingSchedule[]
+  reservations   Reservation[]
+  damageReports  DamageReport[]
+  scheduleBlocks ScheduleBlock[]
+}
+
+// 5. OperatingSchedule (komposisi dari SportsFacility)
+model OperatingSchedule {
+  scheduleId          String         @id
+  facilityId          String
+  dayOfWeek           String
+  openTime            String         @default("06:00")
+  closeTime           String         @default("19:00")
+  slotDurationMin     Int            @default(60)
+  maxAdvanceDays      Int            @default(3)
+  // Toleransi check-in default 15 menit (rentang 15-20 menit, Keputusan #3)
+  checkInToleranceMin Int            @default(15)
+  facility            SportsFacility @relation(fields: [facilityId], references: [facilityId], onDelete: Cascade)
+
+  @@unique([facilityId, dayOfWeek])
+}
+
+// 6. Reservation (State Machine: PendingValidation, Confirmed, CheckedIn, Completed, Cancelled, AutoCancelled)
+model Reservation {
+  reservationId     String          @id
+  userId            String
+  facilityId        String
+  bookingDate       String
+  startTime         String
+  endTime           String
+  // Enum: PendingValidation | Confirmed | CheckedIn | Completed | Cancelled | AutoCancelled
+  status            String          @default("Confirmed")
+  qrToken           String          @unique
+  createdAt         DateTime        @default(now())
+  // Unique constraint aktif pada (bookingDate, startTime) untuk seluruh Sports Hall (perluasan BR #3 - ruang multifungsi)
+  activeSlotKey     String?         @unique
+  // Unique constraint aktif untuk anti jadwal ganda per pengguna (BR #5)
+  activeUserSlotKey String?         @unique
+  // Alasan pembatalan darurat oleh Administrator (UC-8 S-1)
+  cancelReason      String?
+  reminderSent      Boolean         @default(false)
+
+  registeredUser RegisteredUser  @relation(fields: [userId], references: [userId])
+  facility       SportsFacility  @relation(fields: [facilityId], references: [facilityId])
+  checkInRecord  CheckInRecord?
+  openMatch      OpenMatch?
+  equipmentLoans EquipmentLoan[]
+
+  @@index([bookingDate, facilityId])
+  @@index([userId, status])
+  @@index([status, bookingDate])
+}
+
+// 7. CheckInRecord
+model CheckInRecord {
+  checkInId       String      @id
+  reservationId   String      @unique
+  checkInTime     DateTime    @default(now())
+  // Enum: BinusianCard | QR
+  method          String
+  kioskTerminalId String      @default("KIOSK-GOR-01")
+  isValid         Boolean     @default(true)
+  reservation     Reservation @relation(fields: [reservationId], references: [reservationId], onDelete: Cascade)
+}
+
+// 8. OpenMatch (maxPlayers = jumlah pemain tambahan yang dicari, Keputusan #6)
+model OpenMatch {
+  matchId        String                 @id
+  reservationId  String                 @unique
+  title          String
+  maxPlayers     Int
+  currentPlayers Int                    @default(0)
+  // Enum: Open | Full | Closed
+  status         String                 @default("Open")
+  createdAt      DateTime               @default(now())
+  reservation    Reservation            @relation(fields: [reservationId], references: [reservationId], onDelete: Cascade)
+  participants   OpenMatchParticipant[]
+}
+
+// 9. EquipmentLoan
+model EquipmentLoan {
+  loanId          String        @id
+  reservationId   String
+  equipmentItemId String
+  itemName        String
+  quantity        Int
+  borrowedAt      DateTime      @default(now())
+  returnedAt      DateTime?
+  // Enum: Borrowed | Returned
+  status          String        @default("Borrowed")
+  reservation     Reservation   @relation(fields: [reservationId], references: [reservationId], onDelete: Cascade)
+  equipmentItem   EquipmentItem @relation(fields: [equipmentItemId], references: [itemId])
+
+  @@index([reservationId, status])
+}
+
+// 10. DamageReport (severity: Low | Med | High, status: Open | InProgress | Fixed - Keputusan #4)
+model DamageReport {
+  reportId   String         @id
+  facilityId String
+  userId     String
+  adminId    String?
+  description String
+  photoUrl   String
+  severity   String
+  status     String         @default("Open")
+  reportedAt DateTime       @default(now())
+  facility   SportsFacility @relation(fields: [facilityId], references: [facilityId])
+  reporter   User           @relation("DamageReporter", fields: [userId], references: [userId])
+  reviewer   Administrator? @relation("DamageReviewer", fields: [adminId], references: [userId])
+
+  @@index([status, reportedAt])
+}
+
+// 11. FacilityFeedback (category: Facility | Service | Cleanliness)
+model FacilityFeedback {
+  feedbackId    String         @id
+  userId        String
+  adminId       String?
+  category      String
+  rating        Int
+  comment       String
+  adminResponse String?
+  createdAt     DateTime       @default(now())
+  author        User           @relation("FeedbackAuthor", fields: [userId], references: [userId])
+  reviewer      Administrator? @relation("FeedbackReviewer", fields: [adminId], references: [userId])
+}
+
+// 12. ReservationReport (BR #9)
+model ReservationReport {
+  reportId           String        @id
+  adminId            String
+  // Enum: Daily | Monthly
+  reportType         String
+  periodStart        String
+  periodEnd          String
+  totalBookings      Int
+  totalCancellations Int
+  utilizationRate    Float
+  metricsJson        String
+  generatedAt        DateTime      @default(now())
+  administrator      Administrator @relation(fields: [adminId], references: [userId])
+}
+
+// =========================================================
+// 5 TABEL PENDUKUNG TEKNIS (Keputusan #5)
+// =========================================================
+
+// 13. Master stok peralatan olahraga (UC-7 S-3 & UC-10)
+model EquipmentItem {
+  itemId         String          @id
+  itemName       String          @unique
+  // Ball | Shuttle | Net
+  category       String
+  totalStock     Int
+  availableStock Int
+  updatedAt      DateTime        @updatedAt
+  loans          EquipmentLoan[]
+}
+
+// 14. Pemblokiran slot acara resmi kampus / UKM (UC-7 S-2 & AF 4a)
+model ScheduleBlock {
+  blockId          String         @id
+  facilityId       String
+  blockDate        String
+  startTime        String
+  endTime          String
+  reason           String
+  createdByAdminId String
+  createdAt        DateTime       @default(now())
+  facility         SportsFacility @relation(fields: [facilityId], references: [facilityId], onDelete: Cascade)
+  admin            Administrator  @relation(fields: [createdByAdminId], references: [userId])
+
+  @@index([facilityId, blockDate])
+}
+
+// 15. Peserta lobi Open Match (UC-11)
+model OpenMatchParticipant {
+  id        String    @id @default(cuid())
+  matchId   String
+  userId    String
+  joinedAt  DateTime  @default(now())
+  openMatch OpenMatch @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [userId])
+
+  @@unique([matchId, userId])
+}
+
+// 16. Audit Log aktivitas sistem (NFR-3.3)
+model AuditLog {
+  logId      String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String
+  details    String
+  timestamp  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [userId])
+
+  @@index([timestamp])
+  @@index([entityType, entityId])
+}
+
+// 17. Simulasi notifikasi Email / WhatsApp (FR 3.4, UC-3/4/7/8/11/12/13)
+model Notification {
+  notificationId String   @id @default(cuid())
+  userId         String
+  channel        String
+  title          String
+  message        String
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}

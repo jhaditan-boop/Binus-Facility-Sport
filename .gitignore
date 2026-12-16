@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+prisma/dev.db
+prisma/dev.db-journal
+prisma/dev.db-wal
+prisma/dev.db-shm
+backups/
+uploads/damage/*
+!uploads/damage/sample-net-damage.png
+.env.local
+tsconfig.tsbuildinfo
+next-env.d.ts
