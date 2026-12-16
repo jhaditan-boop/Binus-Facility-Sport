@@ -63,9 +63,9 @@ Semua akun di bawah tersedia pada halaman simulasi login (`/login`) dan dapat di
 
 | Peran | Nama Lengkap | User ID | Email | NIM / NIK | Binusian Card ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Student** | Alvis Obeddito | `USR-STU-01` | `alvis.obeddito@binus.ac.id` | `2702210001` | `BNS-CARD-1001` | Aktif |
-| **Student** | Joe Haditan | `USR-STU-02` | `joe.haditan@binus.ac.id` | `2702210002` | `BNS-CARD-1002` | Aktif |
-| **Student** | Keefe Jasver Ortwin | `USR-STU-03` | `keefe.ortwin@binus.ac.id` | `2702210003` | `BNS-CARD-1003` | Aktif |
+| **Student** | Alvis Obeddito | `USR-STU-01` | `alvis@binus.ac.id` | `2702210001` | `BNS-CARD-1001` | Aktif |
+| **Student** | Joe Haditan | `USR-STU-02` | `joe@binus.ac.id` | `2702210002` | `BNS-CARD-1002` | Aktif |
+| **Student** | Keefe Jasver Ortwin | `USR-STU-03` | `keefe@binus.ac.id` | `2702210003` | `BNS-CARD-1003` | Aktif |
 | **Lecturer** | Dr. Rina Kusuma, S.Kom., M.T. | `USR-LEC-01` | `rina.kusuma@binus.ac.id` | `D6101` | `BNS-CARD-2001` | Aktif |
 | **Staff** | Budi Santoso | `USR-STF-01` | `budi.santoso@binus.ac.id` | `S3201` | `BNS-CARD-3001` | Aktif |
 | **Administrator** | Hendra Wijaya (Admin GOR) | `USR-ADM-01` | `admin.gor@binus.ac.id` | `-` | `BNS-CARD-9001` | Aktif |
