@@ -1,6 +1,4 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, requireRegisteredUser } from "@/lib/session";
@@ -88,13 +86,10 @@ export async function POST(req: Request) {
     }
 
     const reportId = `DMG-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
-    const safeFilename = `${reportId}${ext}`;
-    const uploadDir = path.join(process.cwd(), "uploads", "damage");
-    fs.mkdirSync(uploadDir, { recursive: true });
     const bytes = Buffer.from(await photo.arrayBuffer());
-    fs.writeFileSync(path.join(uploadDir, safeFilename), bytes);
-
-    const photoUrl = `/api/uploads/damage/${safeFilename}`;
+    const mimeType = photo.type.toLowerCase() === "image/jpg" ? "image/jpeg" : photo.type.toLowerCase();
+    // Simpan sebagai data URL agar berfungsi penuh di Vercel (filesystem read-only) maupun lokal
+    const photoUrl = `data:${mimeType};base64,${bytes.toString("base64")}`;
 
     const report = await prisma.damageReport.create({
       data: {
