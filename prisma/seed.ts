@@ -48,7 +48,7 @@ async function main() {
     {
       userId: "USR-STU-01",
       fullName: "Alvis Obeddito",
-      email: "alvis.obeddito@binus.ac.id",
+      email: "alvis@binus.ac.id",
       binusianCardId: "BNS-CARD-1001",
       role: "Student",
       isActive: true,
@@ -58,7 +58,7 @@ async function main() {
     {
       userId: "USR-STU-02",
       fullName: "Joe Haditan",
-      email: "joe.haditan@binus.ac.id",
+      email: "joe@binus.ac.id",
       binusianCardId: "BNS-CARD-1002",
       role: "Student",
       isActive: true,
@@ -68,7 +68,7 @@ async function main() {
     {
       userId: "USR-STU-03",
       fullName: "Keefe Jasver Ortwin",
-      email: "keefe.ortwin@binus.ac.id",
+      email: "keefe@binus.ac.id",
       binusianCardId: "BNS-CARD-1003",
       role: "Student",
       isActive: true,
@@ -78,7 +78,7 @@ async function main() {
     {
       userId: "USR-STU-04",
       fullName: "Muhammad Rifa Firdaus",
-      email: "muhammad.firdaus@binus.ac.id",
+      email: "muhammad@binus.ac.id",
       binusianCardId: "BNS-CARD-1004",
       role: "Student",
       isActive: true,
